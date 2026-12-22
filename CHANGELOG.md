@@ -6,6 +6,19 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Changed
+
+- A return's VAT is worked out from its own amount, as its invoice works it out: the slip of a
+  partial return and its return invoice agree to the kuruş. What it was sold for and its discounts
+  still add up to the sale exactly. `returnShare` reads the sold line's `vatRate` and
+  `specialVatBase`.
+
+### Added
+
+- `saleDocument` takes a return too: its lines hold their share of the cart's discount.
+
 ## [1.1.1] - 2026-12-22
 
 ### Fixed

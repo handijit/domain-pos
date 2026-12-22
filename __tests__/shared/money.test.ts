@@ -1,4 +1,5 @@
-import { calculateDocument } from "@handijitcom/domain-tax";
+import { percentOf } from "@handijitcom/decimal";
+import { calculateDocument, vatOfGross } from "@handijitcom/domain-tax";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -149,6 +150,7 @@ describe("priceLines", () => {
           ...line,
           ...priced.lines[n],
           item: null,
+          returnOfLineId: null,
           name: `ürün ${line.id}`,
         })),
       } as unknown as Cart;
@@ -173,12 +175,17 @@ describe("priceLines", () => {
 });
 
 describe("returnShare", () => {
-  test("any split of a line gives it back exactly, no figure below zero", () => {
+  test("any split of a line gives its money back exactly, each part taxed by its own amount", () => {
     const next = random(3);
     for (let round = 0; round < 500; round += 1) {
       const total = next(3_000);
-      const vat = next(total + 1);
-      const vatBase = next(total - vat + 1);
+      const vatRate = pct([0, 1, 10, 20][next(4)] as number);
+      const whole = total - vatOfGross(kurus(total), vatRate);
+      const isSpecial = next(2) === 1;
+      const vatBase = isSpecial ? next(whole + 1) : whole;
+      const vat = isSpecial
+        ? Math.min(percentOf(kurus(vatBase), vatRate), total - vatBase)
+        : total - whole;
       const [lineDiscount, offerDiscount, cartDiscount] = [
         next(500),
         next(500),
@@ -199,16 +206,25 @@ describe("returnShare", () => {
         cartDiscount,
         gross: kurus(total + lineDiscount + offerDiscount + cartDiscount),
       };
+      const line = {
+        ...sold,
+        vatRate,
+        specialVatBase: isSpecial ? kurus(vatBase) : null,
+      };
+      let parts = 0;
       let back = Object.fromEntries(
         Object.keys(sold).map((key) => [key, 0])
       ) as typeof sold;
       let left = quantity;
       while (left > 0) {
         const part = 1 + next(left);
-        const share = returnShare(sold, back, qty(part));
+        const share = returnShare(line, back, qty(part));
         for (const value of Object.values(share))
           expect(value).toBeGreaterThanOrEqual(0);
         expect(share.vat + share.vatBase).toBeLessThanOrEqual(share.total);
+        if (!isSpecial)
+          expect(share.vat).toBe(vatOfGross(share.total, vatRate));
+        parts += 1;
         back = Object.fromEntries(
           Object.entries(back).map(([key, value]) => [
             key,
@@ -217,8 +233,42 @@ describe("returnShare", () => {
         ) as typeof sold;
         left -= part;
       }
-      expect(back).toEqual(sold);
+      const { vat: backVat, vatBase: backBase, ...money } = back;
+      const { vat: soldVat, vatBase: soldBase, ...soldMoney } = sold;
+      expect(money).toEqual(soldMoney);
+      if (parts === 1) expect([backVat, backBase]).toEqual([soldVat, soldBase]);
+      expect(Math.abs(backVat - soldVat)).toBeLessThanOrEqual(parts);
     }
+  });
+});
+
+describe("returnShare of a special base", () => {
+  test("a base and its VAT stay within the amount at a tie", () => {
+    const nothing = {
+      quantity: qty(0),
+      gross: kurus(0),
+      lineDiscount: kurus(0),
+      offerDiscount: kurus(0),
+      cartDiscount: kurus(0),
+      total: kurus(0),
+      vat: kurus(0),
+      vatBase: kurus(0),
+    };
+    const sold = {
+      ...nothing,
+      quantity: qty(2),
+      gross: kurus(100),
+      total: kurus(100),
+      vat: kurus(1),
+      vatBase: kurus(99),
+      vatRate: pct(1),
+      specialVatBase: kurus(99),
+    };
+    expect(returnShare(sold, nothing, qty(1))).toMatchObject({
+      total: 50,
+      vatBase: 49,
+      vat: 0,
+    });
   });
 });
 

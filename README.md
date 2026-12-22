@@ -203,7 +203,7 @@ const pos = createPosService(data, {
   give `createOutputs` `data: saleSlipData(…)`, `frozen: () => true` and `live: saleSlipLive(…)`.
   The slip is printed again as it was given, stamped once voided. `beforeFooter` takes
   `accountLinePartial()` of `@handijitcom/domain-party`, with its line in `account`.
-- **An invoice of a sale:** spread `saleDocument(cart)` into `createDraft` of
+- **An invoice of a sale or of a return:** spread `saleDocument(cart)` into `createDraft` of
   `@handijitcom/domain-commercial-document`.
 
 ## API reference
@@ -219,7 +219,7 @@ const pos = createPosService(data, {
 | `returnShare(sold, returned, quantity)`                                                                                       | the money of a part of a line                             |
 | `paymentMethods(texts, own)`                                                                                                  | the ways to pay                                           |
 | `readScan(text)`                                                                                                              | a quantity and a code                                     |
-| `saleDocument(cart)`                                                                                                          | the sale as an invoice's draft                            |
+| `saleDocument(cart)`                                                                                                          | a sale or a return as an invoice's draft                  |
 | `saleSlipTemplate`, `saleSlipData`, `saleSlipLive`, `SALE_SLIP_KEY`                                                           | the 80 mm slip                                            |
 | `validateLine`, `validateLinePatch`, `validateHead`, `validateDiscount`, `validatePayments`, `validateReturnTerms`, `checker` | the checks of the inputs                                  |
 | `PosError`, `posError`, `isPosError`, `revivePosError`, `POS_REFUSAL_CODES`                                                   | the refusals                                              |

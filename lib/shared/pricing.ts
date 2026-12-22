@@ -276,16 +276,20 @@ type SaleDocument = {
   lines: SaleDocumentLine[];
 };
 
+const isReturned = (line: Cart["lines"][number]): boolean =>
+  line.returnOfLineId !== null;
+
 /**
- * A sale's lines and discounts as an invoice's draft: its total, VAT and rows come out as the
- * sale's. Campaigns are part of a line's discount amount and the cart's discount is the document's.
+ * A sale's or a return's lines and discounts as an invoice's draft: its total, VAT and rows come
+ * out as the slip's. Campaigns are part of a line's discount amount and the cart's discount is the
+ * document's; a return's lines hold their own share of it, already fixed.
  * A line a scale's label fixed takes the unit price that gives its amount; when four decimals
  * cannot, it is one unit of the amount.
  */
 const saleDocument = (cart: Pick<Cart, "lines" | "totals">): SaleDocument => ({
   pricesIncludeVat: true,
   documentDiscount:
-    cart.totals.cartDiscount === 0
+    cart.totals.cartDiscount === 0 || cart.lines.some(isReturned)
       ? null
       : { amount: cart.totals.cartDiscount },
   lines: cart.lines.map((line) => {
@@ -309,7 +313,11 @@ const saleDocument = (cart: Pick<Cart, "lines" | "totals">): SaleDocument => ({
             unitPrice: asPrice4(line.gross * 100),
           }),
       discountRates: line.discountRate === 0 ? [] : [line.discountRate],
-      discountAmount: kurus(line.discountAmount + line.offerDiscount),
+      discountAmount: kurus(
+        line.discountAmount +
+          line.offerDiscount +
+          (isReturned(line) ? line.cartDiscount : 0)
+      ),
       vatRate: line.vatRate,
       exemptionCode: line.exemptionCode,
       specialVatBase: line.specialVatBase,

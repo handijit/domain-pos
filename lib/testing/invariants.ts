@@ -47,9 +47,18 @@ const RULES: readonly { rule: string; sql: string }[] = [
             JOIN pos_cart c ON c.id = l.cart_id
            WHERE c.status = 'completed'
            GROUP BY s.id
-          HAVING SUM(l.quantity) > s.quantity OR SUM(l.total) > s.total OR SUM(l.vat) > s.vat
-              OR (SUM(l.quantity) = s.quantity
-                  AND (SUM(l.total) <> s.total OR SUM(l.vat) <> s.vat))`,
+          HAVING SUM(l.quantity) > s.quantity OR SUM(l.total) > s.total
+              OR (SUM(l.quantity) = s.quantity AND SUM(l.total) <> s.total)`,
+  },
+  {
+    // Each return's VAT is rounded on its own amount: at most a kuruş apart for each.
+    rule: "the returns of a whole line give its VAT back, to a kuruş for each of them",
+    sql: `SELECT s.id FROM pos_cart_line s
+            JOIN pos_cart_line l ON l.return_of_line_id = s.id
+            JOIN pos_cart c ON c.id = l.cart_id
+           WHERE c.status = 'completed'
+           GROUP BY s.id
+          HAVING SUM(l.quantity) = s.quantity AND ABS(SUM(l.vat) - s.vat) > COUNT(*)`,
   },
   {
     rule: "a live return is of a completed sale",

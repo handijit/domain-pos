@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-pos",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Sales register for Han Dijit programs: a cart filled by barcode, line, campaign and cart discounts with the VAT inside, held and restored carts, split payment in lira, foreign currency and gold with change, sale on account, partial returns and exchanges spread over the ways the sale was paid, voiding, and ports that move stock, cash and debt in the sale's own transaction.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",

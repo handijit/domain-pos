@@ -65,8 +65,6 @@ describe("a partial return", () => {
       "gross",
       "lineDiscount",
       "cartDiscount",
-      "vat",
-      "vatBase",
     ] as const)
       expect(parts.reduce((all, { cart }) => all + cart.totals[key], 0)).toBe(
         sale.totals[key]

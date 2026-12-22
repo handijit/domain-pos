@@ -137,6 +137,36 @@ describe("a shop's day", () => {
     const invoice = invoices.issue(draft.id, draft.version);
     expect(invoice.totals.payable).toBe(sale.total);
     expect(invoice.totals.vatTotal).toBe(sale.totals.vat);
+
+    // Given back piece by piece: each return's invoice is its slip's to the kuruş.
+    const [milk, meat] = sale.lines;
+    for (const quantities of [
+      [1, 0.1],
+      [1, 0.123],
+      [1, 0.233],
+    ]) {
+      const { cart: back } = shop.pos.returns.create({
+        requestId: request(),
+        saleId: sale.id,
+        reason: "vazgeçti",
+        lines: [milk, meat].map((line, n) => ({
+          lineId: line!.id,
+          quantity: qty(quantities[n] as number),
+        })),
+      });
+      const { lines: returned, ...terms } = saleDocument(back);
+      const { totals } = documents.createDraft({
+        type: "sales_return",
+        date: "2026-12-22",
+        accountId: invoice.accountId,
+        ...terms,
+        lines: returned.map((line) => ({ ...line, item: null })),
+      });
+      expect([totals.payable, totals.vatTotal]).toEqual([
+        back.total,
+        back.totals.vat,
+      ]);
+    }
   });
 });
 
