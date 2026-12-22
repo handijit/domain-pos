@@ -44,3 +44,4 @@ export type {
   NetLine,
   PosServiceOptions,
 };
+export type { SubjectMove, SubjectMover } from "./sqlite/subject-move";

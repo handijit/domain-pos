@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- `moveSubject(type, fromId, toId, reason?)`: when two cards become one, moves the carts and
+  payments of the customer inside the merge's transaction (`SubjectMover`, `SubjectMove`).
+
 ## [1.0.0] - 2026-12-22
 
 First release under the `@handijitcom` scope: previously `@handijit/domain-pos` 0.1.0, unpublished

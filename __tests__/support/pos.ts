@@ -16,6 +16,7 @@ import type {
   SaleResult,
 } from "../../lib/index";
 import { createPosService, migratePosSchema } from "../../lib/sqlite";
+import type { SubjectMover } from "../../lib/sqlite";
 import type { PosServiceOptions } from "../../lib/sqlite";
 import { checkPosLedger } from "../../lib/testing";
 
@@ -82,7 +83,7 @@ const listeners = (): { told: Told; ports: PosServiceOptions } => {
 type World = {
   db: DatabaseSync;
   data: DataContext;
-  pos: PosService;
+  pos: PosService & SubjectMover;
   told: Told;
   /** Moves the clock to 10:00 in Istanbul of a day. */
   setDay: (day: string) => void;

@@ -11,6 +11,8 @@ import type { PosServiceOptions } from "./options";
 import { createReturns } from "./returns";
 import { toPayment } from "./rows";
 import { createSettler } from "./settle";
+import { createSubjectMover } from "./subject-move";
+import type { SubjectMover } from "./subject-move";
 
 /**
  * The sales register over the host's data context (the data process): carts, completing them with
@@ -21,11 +23,12 @@ import { createSettler } from "./settle";
 const createPosService = (
   data: DataContext,
   options: PosServiceOptions = {}
-): PosService => {
+): PosService & SubjectMover => {
   const context = createContext(data, options);
   const settler = createSettler(context);
   const returns = createReturns(context, settler);
   return {
+    ...createSubjectMover(data),
     methods: context.methods,
     carts: {
       ...createCarts(context),

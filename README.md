@@ -31,6 +31,7 @@ currency and gold with its change, sale **on account**, **held** carts, **partia
 - [API reference](#api-reference)
 - [Tables](#tables)
 - [Errors](#errors)
+- [Merged cards](#merged-cards)
 - [Contributing](#contributing)
 - [Releasing](#releasing)
 - [Migrating from @handijit/domain-pos](#migrating-from-handijitdomain-pos)
@@ -268,6 +269,25 @@ A refusal is a `PosError` with a Turkish sentence, a code (`INVALID`, `NOT_FOUND
 `otherSession`, `hasReturns`, `exchangeReturn`.
 
 A stale version is data's `VERSION_CONFLICT`. What a port throws goes through as it is.
+
+## Merged cards
+
+When two cards become one, `moveSubject(type, fromId, toId, reason?)` moves the carts and payments
+of the customer. Call it from domain-party's hooks, inside the merge's transaction; a merge refused
+later takes everything back.
+
+```ts
+const party = createPartyStore(data, {
+  onContactMerge: (from, to) => {
+    pos.moveSubject("party.contact", from, to);
+  },
+  onAccountMerge: (from, to) => {
+    pos.moveSubject("party.account", from, to);
+  },
+});
+```
+
+It answers `{ moved, merged }`; each moved row is journaled and keeps its version.
 
 ## Contributing
 

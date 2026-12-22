@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-pos",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Sales register for Han Dijit programs: a cart filled by barcode, line, campaign and cart discounts with the VAT inside, held and restored carts, split payment in lira, foreign currency and gold with change, sale on account, partial returns and exchanges spread over the ways the sale was paid, voiding, and ports that move stock, cash and debt in the sale's own transaction.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -119,11 +119,11 @@
     "@handijitcom/data": "^2.6.1",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/decimal": "^1.0.0",
+    "@handijitcom/doc-template": "^1.5.0",
+    "@handijitcom/document-theme": "^1.4.0",
     "@handijitcom/domain-tax": "^1.2.0",
     "@handijitcom/tr": "^1.1.0",
-    "@handijitcom/tr-codes": "^1.0.0",
-    "@handijitcom/doc-template": "^1.5.0",
-    "@handijitcom/document-theme": "^1.4.0"
+    "@handijitcom/tr-codes": "^1.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -135,7 +135,7 @@
     "@handijitcom/doc-template": "^1.5.0",
     "@handijitcom/document-theme": "^1.4.0",
     "@handijitcom/domain-commercial-document": "^2.5.0",
-    "@handijitcom/domain-party": "^1.6.0",
+    "@handijitcom/domain-party": "^1.7.0",
     "@handijitcom/domain-product": "^3.1.0",
     "@handijitcom/domain-stock": "^2.1.0",
     "@handijitcom/domain-tax": "^1.2.0",
