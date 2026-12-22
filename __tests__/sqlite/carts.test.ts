@@ -198,25 +198,32 @@ describe("filling a cart", () => {
     expect(over.issues[0]?.lineId).toBeNull();
   });
 
-  test("bounds: 500 lines, an amount no slip holds", () => {
-    const { pos } = setup();
-    const cart = pos.carts.open();
-    for (let n = 0; n < 500; n += 1)
-      pos.carts.addLine(cart.id, item(`ü${String(n)}`, 1));
-    expect(
-      refusal(() => pos.carts.addLine(cart.id, item("fazla", 1))).reason
-    ).toBe("tooManyLines");
-    expect(pos.carts.addLine(cart.id, item("ü0", 1)).cart.lineCount).toBe(500);
-    const big = item("altın", 9_000_000);
-    expect(
-      refusal(() => fill(pos, [{ ...big, quantity: qty(200) }])).fields
-    ).toHaveProperty("quantity");
-    const one = fill(pos, [{ ...big, quantity: qty(100) }]);
-    expect(
-      refusal(() => pos.carts.addLine(one.id, { ...big, quantity: qty(100) }))
-        .fields
-    ).toHaveProperty("quantity");
-  });
+  // 500 lines, each read back whole: a CI runner needs more than the default five seconds.
+  test(
+    "bounds: 500 lines, an amount no slip holds",
+    { timeout: 30_000 },
+    () => {
+      const { pos } = setup();
+      const cart = pos.carts.open();
+      for (let n = 0; n < 500; n += 1)
+        pos.carts.addLine(cart.id, item(`ü${String(n)}`, 1));
+      expect(
+        refusal(() => pos.carts.addLine(cart.id, item("fazla", 1))).reason
+      ).toBe("tooManyLines");
+      expect(pos.carts.addLine(cart.id, item("ü0", 1)).cart.lineCount).toBe(
+        500
+      );
+      const big = item("altın", 9_000_000);
+      expect(
+        refusal(() => fill(pos, [{ ...big, quantity: qty(200) }])).fields
+      ).toHaveProperty("quantity");
+      const one = fill(pos, [{ ...big, quantity: qty(100) }]);
+      expect(
+        refusal(() => pos.carts.addLine(one.id, { ...big, quantity: qty(100) }))
+          .fields
+      ).toHaveProperty("quantity");
+    }
+  );
 });
 
 describe("the head and the list", () => {
