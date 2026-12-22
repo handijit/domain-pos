@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
+### Fixed
+
+- The slip's template is named "Satış fişi (80 mm)": "bilgi fişi" was the name of a document of the
+  fiscal cash register, which VUK Genel Tebliği Sıra No: 598 and GİB's register formats guide of
+  27/11/2026 end on 1/1/2027. The slip still says it has no fiscal value.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

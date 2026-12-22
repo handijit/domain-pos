@@ -71,7 +71,7 @@ const POS_TEXTS = {
     list: "En az bir satır, en çok {max} satır girin.",
   },
   print: {
-    slipName: "Bilgi fişi (80 mm)",
+    slipName: "Satış fişi (80 mm)",
     titles: {
       sale: "Satış",
       purchase: "Alış",

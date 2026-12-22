@@ -8,6 +8,7 @@ import { expect, test } from "vitest";
 
 import {
   mergePosTexts,
+  POS_TEXTS,
   SALE_SLIP_KEY,
   saleSlipData,
   saleSlipLive,
@@ -222,4 +223,16 @@ test("an exchange's row is named; a way the program dropped keeps its id; own wo
     document: { subtitle: "" },
     stamp: "",
   });
+});
+
+// "Bilgi fişi" is a fiscal cash register's own document, ended on 1/1/2027 (VUK Genel Tebliği
+// Sıra No: 598): nothing the package says may carry its name.
+test("the slip never takes the name of a cash register's document", () => {
+  expect(saleSlipTemplate().name).toBe("Satış fişi (80 mm)");
+  expect(saleSlipTemplate().source).toContain(
+    "Mali değeri yoktur, bilgi amaçlıdır."
+  );
+  expect(JSON.stringify(POS_TEXTS).toLocaleLowerCase("tr")).not.toContain(
+    "bilgi fişi"
+  );
 });
