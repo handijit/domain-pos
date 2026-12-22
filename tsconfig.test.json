@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // The register test drives app-kit's screen in jsdom.
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["lib", "__tests__", "vitest.config.mts", "vitest.setup.dom.ts"],
+  "exclude": ["node_modules", "build"]
+}

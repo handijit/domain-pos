@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-22
+
+First release under the `@handijitcom` scope: previously `@handijit/domain-pos` 0.1.0, unpublished
+and used by no program, written again for the retail engine. The archive build and this one were run
+side by side on 1,500 random carts and 500 whole refunds of what both do (line amounts, totals,
+numbers, split payment, taking a sale back): no difference.
+
+### Added
+
+- Line, campaign and cart discounts with the VAT inside the prices, over
+  `@handijitcom/domain-tax`; a special VAT base given by the engine.
+- Payment in foreign currency and gold, change in lira, payment on account, a program's own ways
+  to pay, the till of every movement.
+- Partial returns to the kuruş, their refund off the debt and over the original payments;
+  exchanges; purchases over the counter.
+- `requestId`: a save sent twice is written once. `carts.current` restores the cart.
+- Ports for goods, money, debt, campaigns, limits, the number and the cash session, all in the
+  sale's transaction.
+- Scale labels (`fixedAmount`), single pieces (`unitRef`), `readScan`, `saleDocument`, the 80 mm
+  slip for doc-template, `checkPosLedger` in the new `/testing` entry.
+
+### Removed
+
+- Plates, subscribers and covered lines, `pos_day_end`, `links` and the bridge.
