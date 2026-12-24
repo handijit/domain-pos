@@ -156,7 +156,6 @@ describe("inputs from a screen: a wrong type is a field error, never a crash", (
     expect(validateReturnTerms(null, POS_TEXTS).errors).toEqual({
       saleId: "Bu alan zorunlu.",
       lines: "En az bir satır, en çok 500 satır girin.",
-      reason: "Bu alan zorunlu.",
     });
   });
 });

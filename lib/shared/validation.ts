@@ -359,7 +359,7 @@ type ReturnTermsValue = {
 const validateReturnTerms = (
   input: unknown,
   texts: PosTexts,
-  { hasReason = true, prefix = "" } = {}
+  { prefix = "" } = {}
 ): Checked<ReturnTermsValue> => {
   const fields = fieldsOf(input);
   const check = checker(texts, {}, prefix);
@@ -385,9 +385,7 @@ const validateReturnTerms = (
         ),
       };
     }),
-    reason: hasReason
-      ? check.text("reason", fields.reason, POS_LIMITS.text, true)
-      : "",
+    reason: check.text("reason", fields.reason, POS_LIMITS.text),
   };
   return { value, errors: check.errors };
 };

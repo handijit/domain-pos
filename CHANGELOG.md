@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+### Changed
+
+- A return needs no reason (`ReturnTerms.reason` may be left out); one that is said is kept as before.
+
 ## [1.2.0] - 2026-12-22
 
 ### Changed

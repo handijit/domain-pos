@@ -345,7 +345,7 @@ const createReturns = (context: Context, settler: Settler): Returns => {
         })
       ),
     preview: (input) => {
-      const checked = validateReturnTerms(input, texts, { hasReason: false });
+      const checked = validateReturnTerms(input, texts);
       context.invalid(checked.errors);
       return compute(checked.value, input.towards ?? 0).preview;
     },

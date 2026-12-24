@@ -109,17 +109,19 @@ describe("a partial return", () => {
     );
   });
 
-  test("the inputs: a reason, lines of the sale, each once", () => {
+  test("the inputs: lines of the sale, each once, and a reason when it is said", () => {
     const world = setup();
     const { cart } = sell(world.pos, [item("a", 10)]);
     const line = { lineId: cart.lines[0]!.id, quantity: qty(1) };
     expect(
-      refusal(() =>
-        giveBack(world, cart, [], { reason: "", lines: [line, line] })
-      ).fields
+      refusal(() => giveBack(world, cart, [], { lines: [line, line] })).fields
     ).toEqual({
-      reason: "Bu alan zorunlu.",
       "lines.1.lineId": "Aynı satır iki kez yazılmış.",
+    });
+    const silent = sell(world.pos, [item("a", 10)]).cart;
+    expect(giveBack(world, silent, [1], { reason: null }).cart).toMatchObject({
+      status: "completed",
+      returnReason: "",
     });
     expect(refusal(() => giveBack(world, cart, [])).fields).toHaveProperty(
       "lines"
@@ -444,7 +446,6 @@ describe("an exchange", () => {
         })
       ).fields
     ).toEqual({
-      "exchange.reason": "Bu alan zorunlu.",
       "exchange.lines": "En az bir satır, en çok 500 satır girin.",
     });
     expect(contents(world.db)).toEqual(before);

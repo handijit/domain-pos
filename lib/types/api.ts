@@ -100,7 +100,8 @@ type ReturnLineInput = { lineId: string; quantity: Qty4 };
 type ReturnTerms = {
   saleId: string;
   lines: readonly ReturnLineInput[];
-  reason: string;
+  /** Why it came back, when it is said. */
+  reason?: string | null;
   /** How the money goes back; default the plan `returns.preview` answers. */
   payments?: readonly PaymentInput[];
 };
