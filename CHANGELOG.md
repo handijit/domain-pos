@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+
+- A cart's lines are read by its index when a line is added and when a closed cart is counted; each read
+  every line ever sold. Schema step 2: `pos_cart_line_cart_idx` holds the removed lines too.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

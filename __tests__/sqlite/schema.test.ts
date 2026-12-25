@@ -32,7 +32,7 @@ import {
 } from "../support/pos";
 
 describe("the schema", () => {
-  test("one step, idempotent, inside the host's transaction", () => {
+  test("its steps, idempotent, inside the host's transaction", () => {
     const db = new DatabaseSync(":memory:");
     migrateDataTables(db);
     expect(posSchemaVersion(db)).toBe(0);
@@ -44,11 +44,21 @@ describe("the schema", () => {
           return work();
         },
       })
-    ).toEqual({ from: 0, to: 1 });
+    ).toEqual({ from: 0, to: 2 });
     expect(calls).toBe(1);
-    expect(migratePosSchema(db)).toEqual({ from: 1, to: 1 });
+    expect(migratePosSchema(db)).toEqual({ from: 2, to: 2 });
     expect(posSchemaVersion(db)).toBe(POS_SCHEMA_VERSION);
-    expect(POS_SCHEMA_STEPS).toEqual([POS_SCHEMA_SQL]);
+    expect(POS_SCHEMA_STEPS[0]).toBe(POS_SCHEMA_SQL);
+    // A line's place in its cart is asked for each line sold, the removed ones counted.
+    expect(
+      db
+        .prepare(
+          "EXPLAIN QUERY PLAN SELECT MAX(seq) FROM pos_cart_line WHERE cart_id = 'a'"
+        )
+        .all()
+    ).toMatchObject([
+      { detail: expect.stringContaining("pos_cart_line_cart_idx") },
+    ]);
   });
 
   test("the module for an engine's chain declares every table with its columns", () => {

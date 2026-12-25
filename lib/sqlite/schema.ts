@@ -151,8 +151,15 @@ CREATE INDEX pos_payment_cart_idx ON pos_payment (cart_id, seq);
 CREATE INDEX pos_payment_day_idx ON pos_payment (business_day, method);
 `;
 
+/** A cart's lines by its index, the removed ones too: a line's place and a closed cart's count ask both. */
+const POS_CART_LINES_SQL = `DROP INDEX pos_cart_line_cart_idx;
+CREATE INDEX pos_cart_line_cart_idx ON pos_cart_line (cart_id, seq);`;
+
 /** The steps, in order: step `n` takes the tables from version `n - 1` to `n`. */
-const POS_SCHEMA_STEPS: readonly ModuleStep[] = Object.freeze([POS_SCHEMA_SQL]);
+const POS_SCHEMA_STEPS: readonly ModuleStep[] = Object.freeze([
+  POS_SCHEMA_SQL,
+  POS_CART_LINES_SQL,
+]);
 
 /** The version this package's service expects. */
 const POS_SCHEMA_VERSION = POS_SCHEMA_STEPS.length;
