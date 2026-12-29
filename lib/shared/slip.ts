@@ -179,20 +179,26 @@ const saleSlipTemplate = ({
   beforeFooter = "",
 }: { texts?: PosTexts; beforeFooter?: string } = {}): TemplateDefinition => {
   const p = texts.print;
+  // Only an amount keeps to one line: a word longer than the roll goes on to the next.
+  const amount = (value: string): string => `<span class="num">${value}</span>`;
+  // A label beside a long name breaks between its words only.
+  const said = (label: string, value: string): string =>
+    `<tr><td style="overflow-wrap: normal">${label}</td>${value}</tr>`;
   const row = (label: string, value: string): string =>
     `<tr><td>${label}</td><td class="num">${value}</td></tr>`;
   const fact = (field: string, label: string): string =>
-    `{{#if ${field}}}${row(escaped(label), `{{${field}}}`)}{{/if}}`;
+    `{{#if ${field}}}${said(escaped(label), `<td>{{${field}}}</td>`)}{{/if}}`;
   return Object.freeze({
     key: SALE_SLIP_KEY,
     name: p.slipName,
     kind: "receipt",
     paper: "receipt-80",
-    source: `{{> letterhead}}
+    source: `<div style="overflow-wrap: anywhere">
+{{> letterhead}}
 {{#if stamp}}<p class="hd-note"><strong>{{stamp}}</strong></p>{{/if}}
 <table class="hd-table">
 <tbody>
-${row(escaped(p.date), "{{completedAt | datetime}}")}
+${said(escaped(p.date), '<td class="num">{{completedAt | datetime}}</td>')}
 ${fact("returnOf", p.returnOf)}
 ${fact("staff", p.staff)}
 ${fact("customer", p.customer)}
@@ -200,7 +206,7 @@ ${fact("customer", p.customer)}
 </table>
 <table class="hd-table">
 <tbody>
-{{#each lines as line}}<tr><td>{{line.name}}<br>{{line.quantity | quantity:line.decimals:line.unit}} × {{line.unitPrice | price}}</td><td class="num">{{line.amount | amount}}</td></tr>
+{{#each lines as line}}<tr><td>{{line.name}}<br>{{line.quantity | quantity:line.decimals:line.unit}} × ${amount("{{line.unitPrice | price}}")}</td><td class="num">{{line.amount | amount}}</td></tr>
 {{#if line.discount}}${row(escaped(p.discount), "{{line.discount | amount}}")}{{/if}}{{/each}}
 </tbody>
 </table>
@@ -217,14 +223,15 @@ ${row(escaped(p.total), "{{total | money}}")}
 </table>
 <table class="hd-table">
 <tbody>
-{{#each payments as payment}}${row("{{payment.label}}{{#if payment.isForeign}} ({{payment.amount | money:payment.currency}}){{/if}}", "{{payment.amountBase | money}}")}
+{{#each payments as payment}}${row(`{{payment.label}}{{#if payment.isForeign}} (${amount("{{payment.amount | money:payment.currency}}")}){{/if}}`, "{{payment.amountBase | money}}")}
 {{#if payment.dueOn}}${row(escaped(p.dueOn), "{{payment.dueOn | day}}")}{{/if}}{{/each}}
 {{#if change}}${row(escaped(p.change), "{{change | money}}")}{{/if}}
 </tbody>
 </table>
 ${beforeFooter}
 <p class="hd-note">${escaped(p.notice)}</p>
-{{> footer}}`,
+{{> footer}}
+</div>`,
   });
 };
 

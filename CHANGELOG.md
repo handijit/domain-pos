@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-29
+
+### Fixed
+
+- No text runs off the slip: a long customer, staff, product, campaign, payment or company name, an address and a
+  note go on to the next line on 80 and 58 mm; every amount keeps to one line. A guard measures the slip as drawn.
+
 ## [1.3.1] - 2026-12-25
 
 ### Fixed
